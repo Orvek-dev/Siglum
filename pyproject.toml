@@ -1,0 +1,39 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "siglum"
+version = "1.0.0a14"
+description = "Local-first governance control plane for AI agents."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [
+  { name = "Orvek-dev" },
+]
+dependencies = [
+  "pydantic>=2.7",
+  "typer>=0.12",
+  "rich>=13.7",
+]
+
+[project.optional-dependencies]
+dev = [
+  "build>=1.2",
+  "pytest>=8.2",
+  "ruff>=0.9",
+]
+
+[project.scripts]
+siglum = "siglum.cli_main:app"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/siglum"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests/core", "tests/conformance"]
+pythonpath = ["src"]
+
+[tool.ruff]
+extend-exclude = ["attic"]

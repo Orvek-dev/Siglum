@@ -1,0 +1,15 @@
+services:
+  siglum:
+    image: siglum:1.0.0-alpha.1
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: siglum
+    command: ["sleep", "infinity"]
+    environment:
+      PYTHONUNBUFFERED: "1"
+    volumes:
+      - siglum_home:/home/siglum/.siglum
+
+volumes:
+  siglum_home:

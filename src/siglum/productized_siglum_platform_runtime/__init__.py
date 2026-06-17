@@ -1,0 +1,3 @@
+from siglum.productized_siglum_platform_runtime.runtime import build_productized_siglum_platform_contract
+
+__all__ = ["build_productized_siglum_platform_contract"]
