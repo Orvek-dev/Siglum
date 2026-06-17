@@ -45,4 +45,4 @@ def test_connecting_security_and_changelog_use_siglum_contracts() -> None:
     assert "x-siglum-" in security
     assert "SIGLUM_SECRET_" in security
     assert "v1.0.0-alpha Boundary" in security
-    assert "1.0.0a14" in changelog
+    assert "1.0.0a15" in changelog

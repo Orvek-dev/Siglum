@@ -1,5 +1,5 @@
 __all__ = ["SiglumAgent", "__version__"]
-__version__ = "1.0.0a14"
+__version__ = "1.0.0a15"
 
 
 def __getattr__(name: str) -> object:

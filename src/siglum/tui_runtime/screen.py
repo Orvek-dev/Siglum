@@ -27,6 +27,7 @@ from .health import (
     decision_mix,
     detector_label,
     normal_activity_label,
+    observer_detail_label,
     observer_label,
     soak_label,
     top_weekly_ask_label,
@@ -68,6 +69,7 @@ def build_snapshot(state) -> TuiSnapshot:
         normal_activity_label=normal_activity_label(records),
         independent_coverage_label=readiness.independent_coverage_label,
         observer_label=observer_label(readiness.independent_detector),
+        observer_detail_label=observer_detail_label(readiness.independent_detector),
         asks_week_label=weekly_asks_label(records, now=now),
         top_ask_label=top_weekly_ask_label(records, now=now),
         incident=incident_view(

@@ -37,3 +37,20 @@ def test_python_module_entrypoint_uses_product_cli() -> None:
 
     assert "from siglum.cli_main import app" in entrypoint
     assert "from siglum.cli import app" not in entrypoint
+
+
+def test_distribution_excludes_legacy_experimental_runtime_surface() -> None:
+    pyproject = (PROJECT_ROOT / "pyproject.toml").read_text(encoding="utf-8")
+
+    assert "/src/siglum/live_*" in pyproject
+    assert "/src/siglum/**/live_*" in pyproject
+    assert "/src/siglum/**/*_live_*" in pyproject
+    assert "/src/siglum/mcp_live_server_runtime" in pyproject
+    assert "/src/siglum/provider_live_runtime" in pyproject
+
+
+def test_docker_default_command_uses_existing_product_cli() -> None:
+    dockerfile = (PROJECT_ROOT / "Dockerfile").read_text(encoding="utf-8")
+
+    assert 'CMD ["siglum", "status"]' in dockerfile
+    assert 'CMD ["siglum", "status", "--json"]' not in dockerfile

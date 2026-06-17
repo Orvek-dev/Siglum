@@ -82,6 +82,19 @@ def observer_label(detector: DetectorSummary) -> str:
     return "observer clear"
 
 
+def observer_detail_label(detector: DetectorSummary) -> str:
+    join = _counts_label(detector.join_reason_counts or {}, skip=("matched",))
+    meta = _counts_label(detector.meta_reason_counts or {}, skip=())
+    details = []
+    if join:
+        details.append("join {0}".format(join))
+    if meta:
+        details.append("meta {0}".format(meta))
+    if not details:
+        return "observer detail none"
+    return "observer detail {0}".format("; ".join(details))
+
+
 def soak_label(soak: SoakEvidence) -> str:
     if soak.status == "unknown":
         return "soak unknown"
@@ -111,3 +124,13 @@ def _created_at(record: Mapping[str, JsonValue]) -> datetime | None:
     if parsed.tzinfo is None:
         return parsed.replace(tzinfo=timezone.utc)
     return parsed
+
+
+def _counts_label(counts: dict[str, int], *, skip: tuple[str, ...]) -> str:
+    skipped = set(skip)
+    parts = [
+        "{0}={1}".format(key, value)
+        for key, value in sorted(counts.items())
+        if key not in skipped and value > 0
+    ]
+    return " ".join(parts)

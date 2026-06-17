@@ -23,6 +23,9 @@ class DetectorSummary:
     meta_observed: int = 0
     total_observed: int = 0
     unknown_reason: str | None = None
+    unmatched_count: int = 0
+    join_reason_counts: dict[str, int] | None = None
+    meta_reason_counts: dict[str, int] | None = None
 
     def to_payload(self) -> dict[str, JsonValue]:
         return {
@@ -33,6 +36,9 @@ class DetectorSummary:
             "meta_observed": self.meta_observed,
             "total_observed": self.total_observed,
             "unknown_reason": self.unknown_reason,
+            "unmatched_count": self.unmatched_count,
+            "join_reason_counts": self.join_reason_counts or {},
+            "meta_reason_counts": self.meta_reason_counts or {},
         }
 
 
@@ -148,6 +154,9 @@ def _independent_detector_summary(records: tuple[dict[str, JsonValue], ...]) -> 
         meta_observed=report.meta_observed,
         total_observed=report.total_observed,
         unknown_reason=report.unknown_reason,
+        unmatched_count=report.unmatched_count,
+        join_reason_counts=report.join_reason_counts,
+        meta_reason_counts=report.meta_reason_counts,
     )
 
 

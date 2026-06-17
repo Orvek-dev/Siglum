@@ -19,4 +19,4 @@ RUN python -m pip install --upgrade pip \
 USER siglum
 WORKDIR /home/siglum
 
-CMD ["siglum", "status", "--json"]
+CMD ["siglum", "status"]

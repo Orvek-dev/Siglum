@@ -275,3 +275,134 @@ def test_independent_report_uses_target_hash_and_time_window_for_matching(
     assert report.observed == 3
     assert report.governed == 1
     assert [item.event_id for item in report.bypasses] == ["obs-bypass", "obs-stale"]
+    assert report.unmatched_count == 2
+    assert report.join_reason_counts["matched"] == 1
+    assert report.join_reason_counts["target_mismatch"] == 1
+    assert report.join_reason_counts["time_window_mismatch"] == 1
+
+
+def test_independent_report_splits_unknown_join_causes(tmp_path: Path) -> None:
+    ledger = SQLiteEvidenceLedger(tmp_path / "ledger.sqlite3")
+    recorder = FlightRecorder(ledger)
+    recorder.record_gate_observation(
+        run_id="run.hermes.join",
+        host="hermes",
+        surface="hook",
+        capability_id="fs.read",
+        governed=True,
+        decision_receipt_record_id="trust.ev.000001",
+        session_id="sess.join",
+        process_id=100,
+        action="open",
+        target="/work/a.txt",
+        observed_at="2026-06-14T00:00:00+00:00",
+    )
+    observations = (
+        IndependentObservation(
+            event_id="obs-cap",
+            observed_at="2026-06-14T00:00:01+00:00",
+            source="unit-sensor",
+            host="hermes",
+            session_id="sess.join",
+            run_id="run.hermes.join",
+            capability_id="fs.write",
+            action="open",
+            target="/work/a.txt",
+            process_id=100,
+        ),
+        IndependentObservation(
+            event_id="obs-session",
+            observed_at="2026-06-14T00:00:01+00:00",
+            source="unit-sensor",
+            host="hermes",
+            session_id="sess.other",
+            run_id="run.hermes.join",
+            capability_id="fs.read",
+            action="open",
+            target="/work/a.txt",
+            process_id=100,
+        ),
+        IndependentObservation(
+            event_id="obs-process",
+            observed_at="2026-06-14T00:00:01+00:00",
+            source="unit-sensor",
+            host="hermes",
+            session_id="sess.join",
+            run_id="run.hermes.join",
+            capability_id="fs.read",
+            action="open",
+            target="/work/a.txt",
+            process_id=101,
+        ),
+        IndependentObservation(
+            event_id="obs-action",
+            observed_at="2026-06-14T00:00:01+00:00",
+            source="unit-sensor",
+            host="hermes",
+            session_id="sess.join",
+            run_id="run.hermes.join",
+            capability_id="fs.read",
+            action="stat",
+            target="/work/a.txt",
+            process_id=100,
+        ),
+        IndependentObservation(
+            event_id="obs-run",
+            observed_at="2026-06-14T00:00:01+00:00",
+            source="unit-sensor",
+            host="hermes",
+            session_id="sess.join",
+            run_id="run.hermes.missing",
+            capability_id="fs.read",
+            action="open",
+            target="/work/a.txt",
+            process_id=100,
+        ),
+    )
+    for observation in observations:
+        record_independent_observation(ledger, observation)
+
+    report = compare_independent_observations(tuple(ledger.records()))
+
+    assert report.unmatched_count == 5
+    assert report.join_reason_counts["capability_mismatch"] == 1
+    assert report.join_reason_counts["session_mismatch"] == 1
+    assert report.join_reason_counts["process_mismatch"] == 1
+    assert report.join_reason_counts["action_mismatch"] == 1
+    assert report.join_reason_counts["no_governed_candidate"] == 1
+
+
+def test_independent_report_splits_meta_observation_sources(tmp_path: Path) -> None:
+    ledger = SQLiteEvidenceLedger(tmp_path / "ledger.sqlite3")
+    record_independent_observation(
+        ledger,
+        IndependentObservation(
+            event_id="obs-process",
+            observed_at="2026-06-14T01:00:00+00:00",
+            source="ps",
+            host="hermes",
+            run_id="run.hermes.process",
+            capability_id="process.observe",
+            action="process_alive",
+            target="123:hermes",
+            process_id=123,
+        ),
+    )
+    record_independent_observation(
+        ledger,
+        IndependentObservation(
+            event_id="obs-socket",
+            observed_at="2026-06-14T01:00:00+00:00",
+            source="proc-fd",
+            host="hermes",
+            run_id="run.hermes.process",
+            capability_id="process.socket",
+            action="socket_fd",
+            target="socket:[4753550]",
+            process_id=123,
+        ),
+    )
+
+    report = compare_independent_observations(tuple(ledger.records()))
+
+    assert report.meta_reason_counts == {"process.observe": 1, "process.socket": 1}

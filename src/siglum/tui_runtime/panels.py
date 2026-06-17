@@ -53,13 +53,13 @@ def _header(snapshot: TuiSnapshot) -> Panel:
         ),
     )
     status.add_row(
-        "{0}  {1}  {2}".format(
+        "{0}  {1}".format(
             snapshot.independent_coverage_label,
             snapshot.observer_label,
-            snapshot.asks_week_label,
         ),
         snapshot.top_ask_label,
     )
+    status.add_row(snapshot.observer_detail_label, snapshot.asks_week_label)
     return Panel(status, title="SIGLUM CONTROL TOWER", subtitle=snapshot.home)
 
 

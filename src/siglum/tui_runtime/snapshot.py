@@ -26,6 +26,7 @@ class TuiSnapshot:
     normal_activity_label: str
     independent_coverage_label: str
     observer_label: str
+    observer_detail_label: str
     asks_week_label: str
     top_ask_label: str
     incident: IncidentView | None

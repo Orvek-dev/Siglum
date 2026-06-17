@@ -140,6 +140,83 @@ def test_tui_health_line_reports_independent_detector_and_weekly_asks(tmp_path: 
     assert all(len(line) <= 120 for line in output.splitlines())
 
 
+def test_tui_observer_label_explains_unknown_breakdown(tmp_path: Path) -> None:
+    home = tmp_path / "siglum"
+    state = ControlPlaneState(home)
+    record_independent_observation(
+        SQLiteEvidenceLedger(state.ledger_path),
+        IndependentObservation(
+            event_id="obs-meta-process",
+            observed_at="2026-06-17T00:00:00+00:00",
+            source="test",
+            host="hermes",
+            run_id="run.hermes.meta",
+            capability_id="process.observe",
+            action="process_alive",
+            target="123:hermes",
+            process_id=123,
+        ),
+    )
+    record_independent_observation(
+        SQLiteEvidenceLedger(state.ledger_path),
+        IndependentObservation(
+            event_id="obs-meta-socket",
+            observed_at="2026-06-17T00:00:01+00:00",
+            source="test",
+            host="hermes",
+            run_id="run.hermes.meta",
+            capability_id="process.socket",
+            action="socket_fd",
+            target="socket:[99]",
+            process_id=123,
+        ),
+    )
+
+    output = _render(build_snapshot(state), width=140)
+
+    assert "observer unknown" in output
+    assert "meta_only_observations" in output
+    assert "observer detail" in output
+    assert "meta process.observe=1 process.socket=1" in output
+
+
+def test_tui_observer_label_explains_unmatched_join_breakdown(tmp_path: Path) -> None:
+    home = tmp_path / "siglum"
+    state = ControlPlaneState(home)
+    recorder = FlightRecorder(SQLiteEvidenceLedger(state.ledger_path))
+    recorder.record_gate_observation(
+        run_id="run.obs",
+        host="hermes",
+        surface="hook",
+        capability_id="fs.read",
+        governed=True,
+        session_id="h.obs",
+        action="open",
+        target="/work/a.txt",
+        observed_at="2026-06-17T00:00:00+00:00",
+    )
+    record_independent_observation(
+        SQLiteEvidenceLedger(state.ledger_path),
+        IndependentObservation(
+            event_id="obs-target",
+            observed_at="2026-06-17T00:00:00+00:00",
+            source="test",
+            host="hermes",
+            session_id="h.obs",
+            run_id="run.obs",
+            capability_id="fs.read",
+            action="open",
+            target="/work/b.txt",
+        ),
+    )
+
+    output = _render(build_snapshot(state), width=140)
+
+    assert "observer bypass 1" in output
+    assert "observer detail" in output
+    assert "target_mismatch=1" in output
+
+
 def test_tui_render_is_robust_for_empty_home_at_width_80(tmp_path: Path) -> None:
     snapshot = build_snapshot(ControlPlaneState(tmp_path / "siglum"))
     output = _render(snapshot, width=80)

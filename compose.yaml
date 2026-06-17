@@ -1,6 +1,6 @@
 services:
   siglum:
-    image: siglum:1.0.0-alpha.1
+    image: siglum:1.0.0a15
     build:
       context: .
       dockerfile: Dockerfile
